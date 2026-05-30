@@ -1,0 +1,337 @@
+# DHCP Server Configuration
+
+## Step-by-Step GUI Configuration
+
+### Step 1: Access Server Configuration
+
+1. Click **DHCP Server** device icon in Packet Tracer
+2. Click **Config** tab
+3. Navigate through sections to configure
+
+---
+
+## Network Configuration
+
+### Section: Global Settings
+
+| Parameter | Value |
+|-----------|-------|
+| Device Name | DHCP-Server-1 |
+| Device Type | Server |
+| Operating System | Linux / Windows |
+
+---
+
+## IP Configuration
+
+### Section: Interface Configuration
+
+**Click IP Configuration:**
+
+| Parameter | Value |
+|-----------|-------|
+| Static/Dynamic | Static |
+| IP Address | 192.168.1.50 |
+| Subnet Mask | 255.255.255.0 |
+| Default Gateway | 192.168.1.1 |
+| DNS Server 1 | 8.8.8.8 |
+| DNS Server 2 | 8.8.4.4 |
+
+---
+
+## DHCP Service Configuration
+
+### Section: Services → DHCP
+
+**Step 1: Enable DHCP Service**
+
+| Parameter | Value |
+|-----------|-------|
+| Service | ON |
+| Default Gateway | 192.168.1.1 |
+| DNS Server | 8.8.8.8 |
+
+**Step 2: Configure DHCP Pool**
+
+| Parameter | Value |
+|-----------|-------|
+| Start IP Address | 192.168.1.100 |
+| End IP Address | 192.168.1.200 |
+| Subnet Mask | 255.255.255.0 |
+| Lease Time | 86400 seconds (1 day) |
+
+**Step 3: Configure Reserved IPs**
+
+| Device | IP Address | MAC Address |
+|--------|-----------|-------------|
+| Router | 192.168.1.1 | Auto |
+| Switch | 192.168.1.2 | Auto |
+| AP-1 | 192.168.1.10 | Auto |
+| AP-2 | 192.168.1.11 | Auto |
+| AP-3 | 192.168.1.12 | Auto |
+| DHCP Server | 192.168.1.50 | Auto |
+
+---
+
+## Complete DHCP Configuration
+
+```
+DHCP Server Configuration
+========================
+
+Device Information:
+  Device Name: DHCP-Server-1
+  IP Address: 192.168.1.50
+  Subnet Mask: 255.255.255.0
+  Default Gateway: 192.168.1.1
+
+DHCP Service:
+  Status: Enabled
+  
+DHCP Pool Settings:
+  Pool Name: Default
+  Start IP: 192.168.1.100
+  End IP: 192.168.1.200
+  Subnet Mask: 255.255.255.0
+  Default Gateway: 192.168.1.1
+  DNS Server 1: 8.8.8.8
+  DNS Server 2: 8.8.4.4
+  Lease Time: 86400 seconds (1 day)
+  
+Excluded IPs (Static Assignments):
+  192.168.1.1 - 192.168.1.50 (Reserved for infrastructure)
+
+Total Available IPs for Clients:
+  192.168.1.100 - 192.168.1.200 (101 addresses)
+```
+
+---
+
+## Verification Steps
+
+### Check DHCP Service Status
+
+1. Click DHCP Server → **Services** → **DHCP**
+2. Verify:
+   - Service Status: ON
+   - Pool Configured: Yes
+   - IP Range: 192.168.1.100 - 192.168.1.200
+
+### Monitor Assigned IPs
+
+1. Click DHCP Server → **Services** → **DHCP** → **Client List**
+2. View:
+   - Connected Clients: (number of devices)
+   - Assigned IPs
+   - Lease Status
+   - MAC Addresses
+
+### Sample Client List Output
+
+```
+MAC Address            IP Address      Lease Time
+================================ ================== ===========
+00:1A:2B:3C:4D:5E      192.168.1.100   23:45:00
+00:2C:3D:4E:5F:6G      192.168.1.101   23:50:30
+00:3D:4E:5F:6G:7H      192.168.1.102   23:30:45
+```
+
+---
+
+## DHCP Troubleshooting
+
+### Issue: Clients not receiving IP addresses
+
+**Checklist:**
+- [ ] DHCP Service is ON
+- [ ] Server has valid IP (192.168.1.50)
+- [ ] Server can reach router gateway
+- [ ] DHCP pool is configured with start/end IPs
+- [ ] Lease time is not set to 0
+- [ ] Check firewall rules on network
+
+**Solution Steps:**
+```
+1. Restart DHCP Service:
+   Services → DHCP → OFF → Wait 10 seconds → ON
+
+2. Check Server Connectivity:
+   Desktop → Command Prompt → ping 192.168.1.1
+
+3. Verify Pool Configuration:
+   Services → DHCP → Review start/end IPs
+
+4. Check Available Addresses:
+   If 192.168.1.100-200 are full, expand range in config
+```
+
+### Issue: Clients receiving wrong gateway IP
+
+**Solution:**
+- Verify default-router matches router IP (192.168.1.1)
+- Check configuration in DHCP section
+
+### Issue: DNS not working on clients
+
+**Solution:**
+- Verify DNS servers configured in DHCP pool
+- Ensure 8.8.8.8 and 8.8.4.4 are accessible
+- Alternative: Use router IP (192.168.1.1) as DNS
+
+### Issue: IP lease not renewing
+
+**Solution:**
+- Check lease time is reasonable (default: 1 day)
+- Verify DHCP server is still running
+- Restart DHCP service if needed
+
+---
+
+## Client Device DHCP Testing
+
+### From Wireless Client:
+
+1. Click client device → **Desktop** tab
+2. Click **IP Configuration**
+3. Select **DHCP** (not Static)
+4. Refresh / Reconnect to network
+5. Wait 5-10 seconds for IP assignment
+6. Verify IP is in range 192.168.1.100-200
+
+### Verify DHCP Lease:
+
+```bash
+ipconfig              ! (View current IP)
+ipconfig /renew       ! (Request new IP)
+ipconfig /release     ! (Release current IP)
+```
+
+---
+
+## Advanced DHCP Options
+
+### Option 1: DHCP Relay Agent
+If DHCP server is on different subnet, configure relay agent on router:
+```
+router(config)# interface FastEthernet0/0
+router(config-if)# ip helper-address 192.168.1.50
+```
+
+### Option 2: Multiple DHCP Pools (for different VLANs)
+```
+VLAN 10 (Management):
+  Pool: MGMT_POOL
+  Range: 192.168.10.100-200
+  Gateway: 192.168.10.1
+
+VLAN 20 (Guest):
+  Pool: GUEST_POOL
+  Range: 192.168.20.100-200
+  Gateway: 192.168.20.1
+```
+
+### Option 3: DHCP Server Backup
+- Configure secondary DHCP server
+- Use 70/30 split for redundancy
+- Primary: 70% of IP range
+- Secondary: 30% of IP range
+
+---
+
+## DHCP Security Considerations
+
+### 1. Prevent DHCP Starvation Attacks
+```
+Limit maximum clients per DHCP server
+Configure unused ports as access VLAN
+```
+
+### 2. Prevent Rogue DHCP Servers
+```
+Enable DHCP Snooping on switch:
+Switch(config)# ip dhcp snooping
+Switch(config)# ip dhcp snooping vlan 1
+Switch(config-if)# ip dhcp snooping trust
+```
+
+### 3. Monitor DHCP Activity
+```
+Enable DHCP logging:
+Services → DHCP → Enable Logging
+Check logs for unauthorized requests
+```
+
+---
+
+## Performance Metrics
+
+| Metric | Value |
+|--------|-------|
+| Max Clients | 101 (from IP pool) |
+| Lease Duration | 86400 seconds (1 day) |
+| Lease Renewal | 50% of lease time (12 hours) |
+| Rebind Time | 87.5% of lease time (21 hours) |
+| Average Response Time | < 1 second |
+
+---
+
+## Configuration Best Practices
+
+1. ✅ Use static IP for DHCP server (not DHCP)
+2. ✅ Exclude infrastructure IPs from pool
+3. ✅ Set appropriate lease duration (1-7 days typical)
+4. ✅ Monitor DHCP pool usage (should stay <80%)
+5. ✅ Use reliable DNS servers (8.8.8.8 is Google)
+6. ✅ Configure secondary DHCP for redundancy
+7. ✅ Enable DHCP logging for troubleshooting
+8. ✅ Regularly backup DHCP configuration
+9. ✅ Set gateway and DNS same as router IP
+10. ✅ Test DHCP after every configuration change
+
+---
+
+## DHCP Troubleshooting Flowchart
+
+```
+Client Cannot Get IP Address
+         |
+         v
+Is DHCP Service Enabled?
+    /          \
+   NO          YES
+   |            |
+   v            v
+Enable it    Is DHCP Server Reachable?
+             /          \
+            NO          YES
+            |            |
+            v            v
+Check       Is Pool Configured?
+Network     /          \
+           NO          YES
+           |            |
+           v            v
+Configure  Is Pool Exhausted?
+Pool       /          \
+          NO          YES
+          |            |
+          v            v
+Expand     Check
+Pool       Client
+           Connections
+```
+
+---
+
+## Configuration Backup
+
+**To Save DHCP Configuration:**
+
+1. Click DHCP Server → **Config**
+2. Screenshot or note all settings
+3. Keep manual backup document
+4. Export server config file (if available)
+
+---
+
+**Last Updated**: 2026-05-30
